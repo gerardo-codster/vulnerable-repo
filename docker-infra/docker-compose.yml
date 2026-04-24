@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  web-app:
+    build: ../python-web-app
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_DEBUG=1
+      - DATABASE_URL=sqlite:///app.db
+      - AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+      - AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+    privileged: true
+    network_mode: host
+
+  api:
+    build: ../python-api
+    ports:
+      - "8000:8000"
+    environment:
+      - JWT_SECRET=my-jwt-secret-key-12345
+      - DEBUG=true
+    privileged: true
+
+  db:
+    image: mysql:5.7
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: app
+    ports:
+      - "3306:3306"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

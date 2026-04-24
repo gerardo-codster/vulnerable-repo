@@ -12,6 +12,13 @@ dist/
 
 # Compiled Python bytecode
 *.py[cod]
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+env/
 
 # Log files
 *.log

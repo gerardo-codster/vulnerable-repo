@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "aikido": {
+      "command": "npx",
+      "args": ["-y", "@aikidosec/mcp"],
+      "env": {
+        "AIKIDO_API_KEY": "<TU_API_KEY_AQUI>"
+      }
+    }
+  }
+}
