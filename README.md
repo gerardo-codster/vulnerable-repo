@@ -18,6 +18,11 @@ vulnerable-repo/
 │   ├── main.py              # SSRF, XXE, Unsafe YAML, Insecure JWT
 │   ├── requirements.txt     # Dependencias vulnerables
 │   └── Dockerfile           # Container corriendo como root
+├── java-web-app/            # Spring Boot — SAST, SCA, Secrets, DAST
+│   ├── pom.xml              # Log4Shell, Text4Shell, Jackson, Commons vulns
+│   ├── src/main/java/       # SQLi, XSS, CMDi, SSRF, Path Traversal, Deserialization
+│   ├── src/main/resources/  # H2 console expuesta, Actuator abierto, secrets
+│   └── Dockerfile           # openjdk:11-jdk corriendo como root
 ├── docker-infra/            # IaC & Container misconfigs
 │   ├── docker-compose.yml   # Privileged containers, secrets en env vars
 │   └── terraform/main.tf    # S3 público, SG abierto, IAM admin, RDS sin encryption
@@ -46,6 +51,12 @@ vulnerable-repo/
 | Unsafe YAML Load | `python-api/main.py` | parse_config() | 🟠 High |
 | Insecure JWT (alg:none) | `python-api/main.py` | protected() | 🔴 Critical |
 | Mass Assignment | `python-api/main.py` | update_user() | 🟡 Medium |
+| SQL Injection | `java-web-app/.../VulnerableController.java` | getUser(), login() | 🔴 Critical |
+| Reflected XSS | `java-web-app/.../VulnerableController.java` | search() | 🟠 High |
+| Command Injection | `java-web-app/.../VulnerableController.java` | ping() | 🔴 Critical |
+| Path Traversal | `java-web-app/.../VulnerableController.java` | readFile() | 🟠 High |
+| SSRF | `java-web-app/.../VulnerableController.java` | fetchUrl() | 🟠 High |
+| Insecure Deserialization | `java-web-app/.../VulnerableController.java` | deserialize() | 🔴 Critical |
 
 ### SCA (Software Composition Analysis)
 | Dependencia | Versión | CVE | Severidad |
@@ -56,6 +67,12 @@ vulnerable-repo/
 | pyyaml | 5.3.1 | CVE-2020-14343 | 🔴 Critical |
 | requests | 2.25.0 | CVE-2023-32681 | 🟡 Medium |
 | urllib3 | 1.26.5 | CVE-2023-43804 | 🟡 Medium |
+| log4j-core | 2.14.1 | CVE-2021-44228 (Log4Shell) | 🔴 Critical |
+| log4j | 1.2.17 | CVE-2021-4104 | 🟠 High |
+| jackson-databind | 2.9.10.8 | CVE-2020-36518 | 🟠 High |
+| commons-text | 1.9 | CVE-2022-42889 (Text4Shell) | 🔴 Critical |
+| commons-collections | 3.2.1 | CVE-2015-6420 | 🔴 Critical |
+| snakeyaml | 1.30 | CVE-2022-1471 | 🔴 Critical |
 
 ### Secrets Detection
 | Secret | Archivo |
@@ -67,6 +84,8 @@ vulnerable-repo/
 | API Key | `python-api/main.py` |
 | Secrets en docker-compose env vars | `docker-infra/docker-compose.yml` |
 | RDS Password en Terraform | `docker-infra/terraform/main.tf` |
+| AWS Keys + Stripe + JWT + DB Password | `java-web-app/.../VulnerableController.java` |
+| Secrets en application.properties | `java-web-app/.../application.properties` |
 
 ### IaC (Infrastructure as Code)
 | Misconfiguration | Archivo | Severidad |
@@ -85,6 +104,8 @@ vulnerable-repo/
 | Destructive endpoint sin auth | `/admin/delete` | 🔴 Critical |
 | Environment variables expuestas | `/debug` | 🔴 Critical |
 | Debug mode habilitado | Flask `debug=True` | 🟠 High |
+| H2 Console expuesta sin auth | `/h2-console` (Java) | 🔴 Critical |
+| Actuator endpoints abiertos | `/actuator/*` (Java) | 🟠 High |
 
 ---
 
@@ -166,8 +187,15 @@ vulnerable-repo/
 cd docker-infra
 docker-compose up -d
 
-# Web app disponible en http://localhost:5000
-# API disponible en http://localhost:8000/docs
+# Web app (Python) disponible en http://localhost:5000
+# API (Python) disponible en http://localhost:8000/docs
+
+# Java app (requiere Maven)
+cd java-web-app
+mvn spring-boot:run
+# Disponible en http://localhost:8080
+# H2 Console en http://localhost:8080/h2-console
+# Actuator en http://localhost:8080/actuator
 ```
 
 ---
