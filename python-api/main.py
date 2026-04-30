@@ -39,6 +39,12 @@ def init_db():
 @app.on_event("startup")
 def startup():
     init_db()
+    from payments import init_payments_db
+    init_payments_db()
+
+
+from payments import router as payments_router
+app.include_router(payments_router)
 
 
 # ── SQL Injection endpoints ────────────────────────────────────────────
